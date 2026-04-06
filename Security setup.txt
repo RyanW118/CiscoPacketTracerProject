@@ -1,0 +1,42 @@
+# --- START TEMPLATE ---
+enable
+configure terminal
+
+# 1. Identity (Change the hostname for each device!)
+hostname [CHANGE_ME]
+ip domain-name campus.edu
+
+# 2. Encryption Keys (1024 bits)
+crypto key generate rsa
+ip ssh version 2
+
+# 3. Security Credentials
+enable secret campus_enable
+username systemadmin secret sadmin123
+
+# 4. Management ACL
+ipv6 access-list ADMIN-ONLY-SSH
+ permit ipv6 host 2026:9BBB:8888:40::50 any
+ permit ipv6 host 2026:9BBB:8888:40::51 any
+ exit
+
+# 5. Physical Console Lockdown
+line con 0
+ login local
+ exit
+
+# 6. Remote SSH Lockdown
+line vty 0 15
+ ipv6 access-class ADMIN-ONLY-SSH in
+ transport input ssh
+ login local
+ exit
+
+# 7. Finalize and Save
+end
+write memory
+# --- END TEMPLATE ---
+
+
+# --- TEST for SSH ---
+ssh -l systemadmin 2026:9BBB:8888:30::1
